@@ -11,7 +11,7 @@ from content.utils import safe_reverse, slugify_ru
 
 
 class Stat(Ordered):
-    """Цифра холдинга: 150 000 м³ / 293 вида ЖБИ / 60+ лет."""
+    """Цифра холдинга: 250 000 м³ / 293 вида ЖБИ / 60+ лет."""
 
     value = models.CharField('Значение', max_length=30, help_text='Например: 150 или 293')
     sup = models.CharField('Приписка сверху', max_length=20, blank=True,

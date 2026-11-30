@@ -5,7 +5,7 @@ from django.apps import apps
 from importlib import import_module
 
 from core.models import Card, MenuItem, Page
-from content.models import ObjectStat, ProjectObject
+from content.models import Direction, ObjectStat, ProjectObject, Stat
 
 
 class HomeSearchMetadataTests(TestCase):
@@ -189,3 +189,32 @@ class ObjectCorrectionTests(TestCase):
         )
         response = self.client.get(reverse('reshenie_promyshlennost'))
         self.assertContains(response, 'class="btn btn--line on-light btn--sm"')
+
+
+class CapacityAndStroyzhilservisTests(TestCase):
+    def test_verified_case_and_capacity_are_published(self):
+        obj = ProjectObject.objects.create(
+            title='Кисловодск Стройжилсервис', slug='kislovodsk-stroyzhilservis',
+            context='Объект компании «Стройжилсервис» в Кисловодске.',
+            segments='reshenie_zastroyshchikam',
+        )
+        stat = Stat.objects.create(value='150', sup='тыс',
+                                   label='м³ бетона и раствора в год')
+        direction = Direction.objects.create(
+            title='Бетон', url_name='produkciya_beton',
+            tagline='Товарный бетон М100–М600 (спецмарки до М1000 под задачу), растворы. '
+                    'До 150 000 м³ в год. Доставка миксерами, подача насосами.',
+            asset_text='Смесительные узлы Teka — до 150 000 м³ бетона и раствора в год',
+        )
+        import_module('content.migrations.0024_update_capacity_and_stroyzhilservis_case').update_content(apps, None)
+        obj.refresh_from_db()
+        stat.refresh_from_db()
+        direction.refresh_from_db()
+        self.assertIn('34 917,4 м³', obj.result)
+        self.assertIn('82,7 и 69,5 м³/ч', obj.result)
+        self.assertEqual(stat.value, '250')
+        self.assertIn('250 000 м³', direction.tagline)
+        self.assertIn('250 000 м³', direction.asset_text)
+        self.assertContains(self.client.get(reverse('obekt', args=[obj.slug])), '34 917,4 м³')
+        self.assertContains(self.client.get(reverse('home')), '<div class="v">250<sup>тыс</sup></div>')
+        self.assertContains(self.client.get(reverse('o_gruppe')), '<div class="v">250<sup>тыс</sup></div>')

@@ -3,9 +3,12 @@ from django.urls import reverse
 from django.contrib.auth import get_user_model
 from django.apps import apps
 from importlib import import_module
+from types import SimpleNamespace
+
+from django.db import connection
 
 from core.models import Card, MenuItem, Page
-from content.models import Direction, ObjectStat, ProjectObject, Stat
+from content.models import Direction, ObjectPhoto, ObjectStat, ProjectObject, Stat
 
 
 class HomeSearchMetadataTests(TestCase):
@@ -218,3 +221,40 @@ class CapacityAndStroyzhilservisTests(TestCase):
         self.assertContains(self.client.get(reverse('obekt', args=[obj.slug])), '34 917,4 м³')
         self.assertContains(self.client.get(reverse('home')), '<div class="v">250<sup>тыс</sup></div>')
         self.assertContains(self.client.get(reverse('o_gruppe')), '<div class="v">250<sup>тыс</sup></div>')
+
+
+class SiteCorrectionsTests(TestCase):
+    def test_duplicate_gallery_uploads_are_hidden(self):
+        zamkovaya = ProjectObject.objects.create(
+            title='Кисловодск ЖК Замковая', slug='kislovodsk-zhk-zamkovaya')
+        stroy = ProjectObject.objects.create(
+            title='Кисловодск Стройжилсервис', slug='kislovodsk-stroyzhilservis')
+        original = ObjectPhoto.objects.create(
+            project=zamkovaya, image='objects/gallery/DSC08689.JPG')
+        duplicate = ObjectPhoto.objects.create(
+            project=zamkovaya, image='objects/gallery/DSC08689_zFdxuoe.JPG')
+        stroy_duplicate = ObjectPhoto.objects.create(
+            project=stroy, image='objects/gallery/DSC08691_V4DzxOT.JPG')
+        import_module('content.migrations.0025_hide_duplicate_object_photos').hide_duplicates(
+            apps, SimpleNamespace(connection=connection))
+        original.refresh_from_db()
+        duplicate.refresh_from_db()
+        stroy_duplicate.refresh_from_db()
+        self.assertTrue(original.published)
+        self.assertFalse(duplicate.published)
+        self.assertFalse(stroy_duplicate.published)
+
+    def test_logistics_copy_drops_unverified_around_clock_claim(self):
+        migration = import_module('core.migrations.0019_remove_unconfirmed_around_clock_claims')
+        page = Page.objects.create(
+            slug='logistika', admin_title='Логистика',
+            subtitle=migration.OLD_SUBTITLE, seo_description=migration.OLD_SEO)
+        card = Card.objects.create(
+            page=page, section='grid1', title='Менеджеры на связи 24/7',
+            text='В сезон отвечаем круглосуточно, знаем статус каждой машины')
+        migration.update_copy(apps, SimpleNamespace(connection=connection))
+        page.refresh_from_db()
+        card.refresh_from_db()
+        self.assertEqual(page.subtitle, migration.NEW_SUBTITLE)
+        self.assertEqual(page.seo_description, migration.NEW_SEO)
+        self.assertEqual(card.title, 'Менеджер ведёт поставку')

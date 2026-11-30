@@ -224,6 +224,22 @@ class CapacityAndStroyzhilservisTests(TestCase):
 
 
 class SiteCorrectionsTests(TestCase):
+    def test_unconfirmed_case_hours_are_hidden(self):
+        zamkovaya = ProjectObject.objects.create(
+            title='Кисловодск ЖК Замковая', slug='kislovodsk-zhk-zamkovaya')
+        stroy = ProjectObject.objects.create(
+            title='Кисловодск Стройжилсервис', slug='kislovodsk-stroyzhilservis')
+        first = ObjectStat.objects.create(
+            project=zamkovaya, value='24/7', label='круглосуточные поставки')
+        second = ObjectStat.objects.create(
+            project=stroy, value='24/7', label='менеджеры на связи')
+        import_module('content.migrations.0026_hide_unconfirmed_case_hours').hide_unconfirmed_hours(
+            apps, SimpleNamespace(connection=connection))
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertFalse(first.published)
+        self.assertFalse(second.published)
+
     def test_duplicate_gallery_uploads_are_hidden(self):
         zamkovaya = ProjectObject.objects.create(
             title='Кисловодск ЖК Замковая', slug='kislovodsk-zhk-zamkovaya')

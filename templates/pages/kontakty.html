@@ -8,6 +8,7 @@
 <section class="phero"><div class="wrap"><h1>{{ page.h1|default:"Контакты"|safe }}</h1><p class="sub">{{ page.subtitle|default:"Отдел продаж на связи — звоните или оставьте заявку."|safe }}</p></div></section>
 <section style="padding-top:0;margin-top:-16px"><div class="wrap"><div class="rows" style="max-width:640px">
     <div class="rowi" style="padding:16px 0"><span class="kind">Отдел продаж</span><div class="sub" style="font-size:18px;color:var(--paper)">{% for ph in site.phone_list %}<a href="tel:{{ ph.1 }}">{{ ph.0 }}</a>{% if not forloop.last %}, {% endif %}{% empty %}<a href="tel:{{ site.phone_link }}">{{ site.phone_main }}</a>{% endfor %}</div></div>
+    {% if site.phone_dispatch %}<div class="rowi" style="padding:16px 0"><span class="kind">Диспетчер по бетону</span><div class="sub" style="font-size:18px;color:var(--paper)">{% for ph in site.phone_dispatch_list %}<a href="tel:{{ ph.1 }}">{{ ph.0 }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</div></div>{% endif %}
     {% if site.email_sales %}<div class="rowi" style="padding:16px 0"><span class="kind">E-mail</span><div class="sub" style="font-size:15px;color:var(--silver)"><a href="mailto:{{ site.email_sales }}">{{ site.email_sales }}</a></div></div>{% endif %}
   </div></div></section>
 <section class="bt" id="form">
@@ -37,7 +38,7 @@
         </div>
         <div class="rows" style="margin-top:22px">
           {% if site.address_office %}<div class="rowi" style="padding:14px 0"><span class="kind">Адрес</span><div class="sub" style="font-size:14px;color:var(--silver)">{{ site.address_office }}</div></div>{% endif %}
-          {% if site.work_hours %}<div class="rowi" style="padding:14px 0"><span class="kind">График</span><div class="sub" style="font-size:14px;color:var(--silver)">{{ site.work_hours }}</div></div>{% endif %}
+          {% if site.work_hours_contact or site.work_hours %}<div class="rowi" style="padding:14px 0"><span class="kind">График</span><div class="sub" style="font-size:14px;color:var(--silver)">{{ site.work_hours_contact|default:site.work_hours }}</div></div>{% endif %}
           {% if site.email_main %}<div class="rowi" style="padding:14px 0"><span class="kind">Почта</span><div class="sub" style="font-size:14px;color:var(--silver)"><a href="mailto:{{ site.email_main }}">{{ site.email_main }}</a></div></div>{% endif %}
           <div class="rowi" style="padding:14px 0"><span class="kind">Реквизиты</span><div class="sub" style="font-size:14px;color:var(--silver)">{{ site.legal_name }}{% if site.requisites %} · {{ site.requisites }}{% endif %}</div></div>
         </div>
@@ -49,7 +50,7 @@
   <div class="wrap" style="position:relative">
     <p class="eyebrow" style="justify-content:center">Один партнёр — весь монолит</p>
     <h2 style="margin-top:22px">Быстрее — <em>по телефону</em></h2>
-    <p>Отдел продаж на связи; в сезон отвечаем и в нерабочее время.</p>
+    <p>Отдел продаж ответит в рабочее время; заявку можно оставить через форму.</p>
     <div class="cta-row">
       <a class="btn btn--solid" href="tel:{{ site.phone_link }}">Позвонить</a>
       <a class="btn btn--line" href="#tkp">Запросить ТКП</a>

@@ -79,8 +79,11 @@ class SiteSettings(models.Model):
     address_office = models.CharField('Адрес офиса', max_length=250, blank=True)
     address_plant = models.CharField('Адрес завода', max_length=250, blank=True)
     address_quarry = models.CharField('Адрес карьера', max_length=250, blank=True)
-    work_hours = models.CharField('Режим работы', max_length=150, blank=True,
-                                  help_text='Например: пн–сб 8:00–18:00, в сезон — круглосуточно')
+    work_hours = models.CharField('Режим работы для главной и подвала', max_length=200, blank=True,
+                                  help_text='Часы продаж и отгрузки, приписка о производстве.')
+    work_hours_contact = models.CharField(
+        'График на странице контактов', max_length=200, blank=True,
+        help_text='Часы отдела продаж и отгрузки для блока «Напишите нам».')
 
     # --- бренд и реквизиты ---
     slogan = models.CharField('Слоган', max_length=150, default='Строим основу будущего.')
@@ -209,8 +212,17 @@ class SiteSettings(models.Model):
     @property
     def phone_list(self):
         """Все номера из phone_main парами (как показать, tel:-ссылка)."""
+        return self._phone_pairs(self.phone_main)
+
+    @property
+    def phone_dispatch_list(self):
+        """Отдельные номера диспетчера с корректными tel:-ссылками."""
+        return self._phone_pairs(self.phone_dispatch)
+
+    @staticmethod
+    def _phone_pairs(value):
         result = []
-        for part in self.phone_main.split(','):
+        for part in value.split(','):
             display = part.strip()
             digits = ''.join(ch for ch in display if ch.isdigit())
             if digits:

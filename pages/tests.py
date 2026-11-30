@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from django.db import connection
 
-from core.models import Card, MenuItem, Page
+from core.models import Card, MenuItem, Page, SiteSettings
 from content.models import Direction, ObjectPhoto, ObjectStat, ProjectObject, Stat
 
 
@@ -274,3 +274,29 @@ class SiteCorrectionsTests(TestCase):
         self.assertEqual(page.subtitle, migration.NEW_SUBTITLE)
         self.assertEqual(page.seo_description, migration.NEW_SEO)
         self.assertEqual(card.title, 'Менеджер ведёт поставку')
+
+
+class ContactScheduleTests(TestCase):
+    def test_confirmed_hours_and_dispatch_numbers_render_separately(self):
+        migration = import_module('core.migrations.0020_site_contact_hours')
+        site = SiteSettings.get()
+        site.phone_main = '+7 928 821-72-11, +7 928 821-72-02'
+        site.phone_dispatch = ''
+        site.work_hours = migration.OLD_HOURS
+        site.work_hours_contact = ''
+        site.save()
+
+        migration.update_contacts(apps, SimpleNamespace(connection=connection))
+        site.refresh_from_db()
+        self.assertEqual(site.work_hours, migration.NEW_HOURS)
+        self.assertEqual(site.work_hours_contact, migration.CONTACT_HOURS)
+        self.assertEqual(site.phone_dispatch_list, [
+            ('+7 928 821-72-13', '+79288217213'),
+            ('+7 928 266-96-03', '+79282669603'),
+        ])
+        contacts = self.client.get(reverse('kontakty'))
+        self.assertContains(contacts, 'Диспетчер по бетону')
+        self.assertContains(contacts, 'href="tel:+79288217213"')
+        self.assertContains(contacts, 'href="tel:+79282669603"')
+        self.assertContains(contacts, migration.CONTACT_HOURS)
+        self.assertContains(self.client.get(reverse('home')), migration.NEW_HOURS)

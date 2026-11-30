@@ -112,7 +112,8 @@ class SiteSettingsAdmin(admin.ModelAdmin):
         ('Телефоны', {'fields': ('phone_main', 'phone_dispatch', 'phone_upex')}),
         ('Почта', {'fields': ('email_main', 'email_sales', 'email_hr')}),
         ('Адреса и режим работы', {
-            'fields': ('address_office', 'address_plant', 'address_quarry', 'work_hours'),
+            'fields': ('address_office', 'address_plant', 'address_quarry',
+                       'work_hours', 'work_hours_contact'),
         }),
         ('Карта', {'fields': ('map_api_key', 'delivery_radius_km', 'map_embed_url')}),
         ('Индексация в поиске', {

@@ -53,8 +53,10 @@ class Direction(Ordered):
     # --- показ в «Производственных активах» на «О группе» ---
     show_in_assets = models.BooleanField(
         'Показывать в «Производственных активах» (О группе)', default=False,
-        help_text='Плитка появится в блоке активов на «О группе» — с этим же фото, '
-                  'загружать второй раз не нужно')
+        help_text='Плитка появится в блоке активов на «О группе»')
+    asset_photo = models.ImageField(
+        'Отдельное фото в активах', upload_to='directions/assets/', blank=True,
+        help_text='Если пусто — используется фото направления')
     asset_title = models.CharField(
         'Заголовок в активах', max_length=120, blank=True,
         help_text='Если в активах называется иначе — напр. «Бетонный завод» вместо '

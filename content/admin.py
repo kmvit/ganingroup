@@ -40,10 +40,9 @@ class DirectionAdmin(admin.ModelAdmin, PhotoMixin):
         ('Ссылка', {'fields': ('page', 'url_name', 'external_url')}),
         ('Вид плитки', {'fields': ('size', 'is_upex')}),
         ('Блок «Производственные активы» на «О группе»', {
-            'description': 'Чтобы не загружать фото второй раз: отметьте галочку — '
-                           'направление появится в активах с тем же фото. Заголовок и '
-                           'описание в активах можно задать свои (или оставить пустыми).',
-            'fields': ('show_in_assets', 'asset_title', 'asset_text'),
+            'description': 'Отметьте галочку, чтобы направление появилось в активах. '
+                           'Можно задать отдельные фото, заголовок и описание.',
+            'fields': ('show_in_assets', 'asset_photo', 'asset_title', 'asset_text'),
         }),
         ('Показ', {'fields': ('order', 'published')}),
     )

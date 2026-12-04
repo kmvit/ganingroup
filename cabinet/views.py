@@ -3,6 +3,7 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView
 from django.db import transaction
 from django.db.models import BooleanField, Case, Count, Value, When
+from django.db.models.deletion import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -195,6 +196,26 @@ def edit_document(request, pk=None):
 
 def _confirm_delete(request, item, kind, back):
     return render(request, 'cabinet/delete.html', {'item': item, 'kind': kind, 'back': back})
+
+
+@cabinet_access(moderator=True)
+@require_http_methods(['GET', 'POST'])
+def delete_category(request, pk):
+    category = get_object_or_404(Category, pk=pk)
+    back = f"{reverse('cabinet:catalog')}?category={pk}"
+    if request.method == 'POST':
+        try:
+            category.delete()
+        except ProtectedError:
+            pass
+        else:
+            messages.success(request, 'Категория удалена.')
+            return redirect('cabinet:catalog')
+    elif not category.document_set.exists():
+        return _confirm_delete(request, category.name, 'категорию', back)
+
+    messages.error(request, 'Перенесите документы в другую категорию или удалите их, чтобы удалить категорию.')
+    return redirect(back)
 
 
 @cabinet_access(moderator=True)

@@ -131,6 +131,31 @@ class CabinetTests(TestCase):
         self.assertIn('sandbox', response['Content-Security-Policy'])
         self.assertEqual(Client().get(preview).status_code, 302)
 
+    def test_only_moderator_can_confirm_and_delete_empty_category(self):
+        delete = reverse('cabinet:category_delete', args=[self.category.pk])
+        catalog = reverse('cabinet:catalog')
+        selected = f'{catalog}?category={self.category.pk}'
+        self.assertEqual(self.client.post(delete).status_code, 302)
+        self.client.force_login(self.manager)
+        self.assertNotContains(self.client.get(selected), 'Удалить категорию')
+        self.assertEqual(self.client.post(delete).status_code, 403)
+        self.client.force_login(self.moderator)
+        self.assertContains(self.client.get(selected), 'Удалить категорию')
+        self.assertContains(self.client.get(delete), 'Удалить категорию «Инструкции»?')
+        self.assertTrue(Category.objects.filter(pk=self.category.pk).exists())
+        self.assertRedirects(self.client.post(delete), catalog)
+        self.assertFalse(Category.objects.filter(pk=self.category.pk).exists())
+
+    def test_category_with_document_is_preserved_if_filled_after_confirmation(self):
+        self.client.force_login(self.moderator)
+        delete = reverse('cabinet:category_delete', args=[self.category.pk])
+        self.assertContains(self.client.get(delete), 'Подтвердить удаление')
+        document = Document.objects.create(category=self.category, title='Инструкция', html='Текст')
+        response = self.client.post(delete, follow=True)
+        self.assertContains(response, 'Перенесите документы в другую категорию')
+        document.refresh_from_db()
+        self.assertEqual(document.category_id, self.category.pk)
+
     def test_scan_and_invalid_upload(self):
         self.client.force_login(self.moderator)
         self.assertContains(self.save_document(

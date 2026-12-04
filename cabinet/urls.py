@@ -12,6 +12,7 @@ urlpatterns = [
     ), name='login'),
     path('logout/', LogoutView.as_view(next_page=reverse_lazy('cabinet:login')), name='logout'),
     path('categories/add/', views.add_category, name='category_add'),
+    path('categories/<int:pk>/delete/', views.delete_category, name='category_delete'),
     path('documents/add/', views.edit_document, name='document_add'),
     path('documents/<int:pk>/', views.document, name='document'),
     path('documents/<int:pk>/preview/', views.preview, name='preview'),

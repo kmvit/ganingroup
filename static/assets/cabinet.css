@@ -103,7 +103,8 @@
 .cabinet-search { margin-bottom: 22px; }
 .cabinet-search > div { display: flex; gap: 8px; max-width: 560px; }
 .cabinet-search input { min-width: 0; }
-.cabinet-category-title { margin-bottom: 10px; }
+.cabinet-category-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.cabinet-category-heading h2 { min-width: 0; }
 .cabinet-list { padding: 0; list-style: none; border-top: 1px solid var(--line-d2); }
 .cabinet-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 77px; padding: 13px 0; border-bottom: 1px solid var(--line-d2); }
 .cabinet-format { width: 55px; padding: 5px 2px; border: 1px solid var(--line-d2); text-align: center; font-family: var(--font-m); font-size: .75rem; }

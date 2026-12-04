@@ -29,7 +29,14 @@
         <button class="cabinet-action" type="submit">Найти</button>
       </div>
     </form>
-    {% if selected %}<h2 class="cabinet-category-title">{{ selected.name }}</h2>{% endif %}
+    {% if selected %}
+      <div class="cabinet-category-heading">
+        <h2>{{ selected.name }}</h2>
+        {% if request.cabinet_role == 'moderator' %}
+          <a class="cabinet-action" href="{% url 'cabinet:category_delete' selected.pk %}">Удалить категорию</a>
+        {% endif %}
+      </div>
+    {% endif %}
     <ul class="cabinet-list">
       {% for document in documents %}
       <li>

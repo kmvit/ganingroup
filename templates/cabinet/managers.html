@@ -1,0 +1,24 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Менеджеры{% endblock %}
+{% block cabinet %}
+<div class="cabinet-heading">
+  <h1>Менеджеры</h1>
+  <a class="cabinet-action cabinet-action--primary" href="{% url 'cabinet:manager_add' %}">Добавить менеджера</a>
+</div>
+<ul class="cabinet-list">
+  {% for manager in managers %}
+  <li>
+    <div class="cabinet-file-title">
+      <strong>{{ manager.get_full_name|default:manager.username }}</strong>
+      <small>{% if manager.get_full_name %}{{ manager.username }} · {% endif %}{% if manager.is_active %}Доступ разрешён{% else %}Доступ закрыт{% endif %}</small>
+    </div>
+    <div class="cabinet-actions">
+      <a class="cabinet-action" href="{% url 'cabinet:manager_edit' manager.pk %}">Изменить</a>
+      <a class="cabinet-action" href="{% url 'cabinet:manager_delete' manager.pk %}">Удалить</a>
+    </div>
+  </li>
+  {% empty %}
+  <li class="cabinet-empty">Учётных записей менеджеров пока нет.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

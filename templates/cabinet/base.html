@@ -1,0 +1,50 @@
+{% extends 'base_bare.html' %}
+{% load static %}
+{% block extra_head %}
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="same-origin" />
+<link rel="stylesheet" href="{% static 'assets/cabinet.css' %}?v={{ asset_v }}" />
+{% endblock %}
+{% block content %}
+<header class="cabinet-header">
+  <div class="wrap cabinet-header-inner">
+    <a href="{% url 'home' %}" class="brand" aria-label="ГАНИН ГРУПП, на сайт">
+      <img class="lg-dark" src="{{ site.logo_compact_url }}" alt="ГАНИН ГРУПП" />
+      <img class="lg-light" src="{{ site.logo_compact_light_url }}" alt="ГАНИН ГРУПП" />
+    </a>
+    {% if request.cabinet_role %}
+      {% with section=request.resolver_match.url_name %}
+      <nav class="cabinet-nav" aria-label="Личный кабинет">
+        <a href="{% url 'cabinet:catalog' %}"{% if 'manager' not in section %} aria-current="page"{% endif %}>Документы</a>
+        {% if request.cabinet_role == 'moderator' %}
+        <a href="{% url 'cabinet:managers' %}"{% if 'manager' in section %} aria-current="page"{% endif %}>Менеджеры</a>
+        {% endif %}
+      </nav>
+      {% endwith %}
+      <div class="cabinet-session">
+        <div class="cabinet-profile">
+          <strong>{{ user.get_full_name|default:user.username }}</strong>
+          <small>{% if request.cabinet_role == 'moderator' %}Модератор{% else %}Менеджер{% endif %}</small>
+        </div>
+        <form method="post" action="{% url 'cabinet:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="cabinet-action">Выйти</button>
+        </form>
+      </div>
+    {% elif user.is_authenticated %}
+      <form class="cabinet-session" method="post" action="{% url 'cabinet:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="cabinet-action">Выйти</button>
+      </form>
+    {% endif %}
+  </div>
+</header>
+<main class="wrap cabinet-main" id="main">
+  {% if messages %}
+  <ul class="cabinet-messages" aria-label="Уведомления">
+    {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% block cabinet %}{% endblock %}
+</main>
+{% endblock %}

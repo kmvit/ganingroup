@@ -1,0 +1,14 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block cabinet %}
+<a class="cabinet-back" href="{{ back }}">Назад</a>
+<div class="cabinet-heading"><h1>{{ title }}</h1></div>
+<form class="cabinet-form cabinet-panel cabinet-edit" method="post"{% if multipart %} enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+  {% include 'cabinet/fields.html' %}
+  <div class="cabinet-actions">
+    <button class="cabinet-action cabinet-action--primary" type="submit">Сохранить</button>
+    <a class="cabinet-action" href="{{ back }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

@@ -6,6 +6,7 @@
     <div class="site-cta">
       {% include "partials/theme_toggle.html" %}
       <a class="tel" href="tel:{{ phone }}" aria-label="Позвонить">{% include "partials/icon_phone.html" %}</a>
+      <a class="btn btn--line btn--sm site-cabinet" href="{% url 'cabinet:catalog' %}">Личный кабинет</a>
       <a class="btn btn--solid btn--sm" href="#tkp">Запросить ТКП</a>
       <a class="burger" href="#menu" aria-label="Меню">≡</a>
     </div>

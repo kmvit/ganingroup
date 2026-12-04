@@ -16,6 +16,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
+from cabinet.knowledge import approved_source_versions, source_is_current
 from leads.models import Lead
 from pages.forms import LeadForm
 from pages.notify import notify_lead
@@ -123,6 +124,7 @@ def _model_reply(question, *, site, history=()):
         'Не обещай запомнить просьбу для всех посетителей или передать её в другой чат. '
         f'На самостоятельный вопрос вне тематики текущего сайта отвечай дословно: «{outside_reply}» '
         'Для этого выбери reply_without_lookup с kind=off_topic, без поиска и уточнений. '
+        'Вопросы о содержании документов ГАНИН ГРУПП входят в тематику сайта. '
         'Короткое уточнение оценивай по истории, а не отдельно. '
         'Для приветствия, благодарности, короткой реакции или уточняющего вопроса '
         'выбирай reply_without_lookup, без сведений о компании. '
@@ -138,7 +140,9 @@ def _model_reply(question, *, site, history=()):
         'На вопросы об объектах, географии поставок бетона, документах и вакансиях '
         'ГАНИН ГРУПП отвечай по его справочнику. Если просят скачать документ, сперва '
         'проверь справочник документов и дай прямую ссылку, если файл опубликован. '
-        'Содержимое файлов документов недоступно. '
+        'Если вопрос касается содержания регламента, инструкции или другого документа, '
+        'используй search_approved_documents и отвечай по найденным фрагментам. '
+        'У этих документов нет публичной ссылки для скачивания. '
         'Для остальных вопросов ищи по страницам текущего сайта. '
         'Отвечай от лица компании, без фраз «в источниках», '
         '«по предоставленным данным» и без перечисления страниц. '
@@ -209,11 +213,11 @@ def _model_reply(question, *, site, history=()):
                     raise ValueError('Invalid direct reply')
                 kind = arguments['kind']
                 text = arguments['text']
-                if kind == 'off_topic':
+                if kind == 'off_topic' and not used_sources:
                     return outside_reply, []
-                if kind not in ('smalltalk', 'clarification', 'site_policy') or not isinstance(text, str) or not text.strip():
+                if kind not in ('smalltalk', 'clarification', 'site_policy', 'off_topic') or not isinstance(text, str) or not text.strip():
                     raise ValueError('Invalid direct reply')
-                if len(calls) == 1:
+                if len(calls) == 1 and not used_sources:
                     return MARKDOWN_LINK.sub(lambda match: match[1], text.strip()[:600]), []
                 result, sources = {'error': 'После поиска дай обычный ответ по его результатам.'}, []
             else:
@@ -289,16 +293,20 @@ def chat(request):
         session = ChatSession.objects.create(site=site, ip_digest=digest,
                                              consent_version=RECORDING_VERSION, consent_at=None)
 
-    def reply(answer, sources=(), status=200):
+    def reply(answer, sources=(), status=200, recorded_sources=()):
         sources = list(sources)
-        ChatMessage.objects.create(session=session, role='assistant', text=answer, sources=sources)
+        ChatMessage.objects.create(
+            session=session, role='assistant', text=answer, sources=sources + list(recorded_sources),
+        )
         payload = {'answer': answer, 'sources': sources} if status == 200 else {'error': answer}
         return _response({**payload, 'session_id': str(session.pk)}, status, origin)
 
-    recent = session.messages.order_by('-created_at', '-pk').values('role', 'text')
+    recent = list(session.messages.order_by('-created_at', '-pk').values('role', 'text', 'sources')[:MAX_CONTEXT_MESSAGES])
+    versions = approved_source_versions(source for message in recent for source in message['sources'])
     history = [
         {'role': message['role'], 'content': message['text']}
-        for message in list(recent[:MAX_CONTEXT_MESSAGES])[::-1]
+        for message in reversed(recent)
+        if all(source_is_current(source, versions) for source in message['sources'])
     ]
     ChatMessage.objects.create(session=session, role='user', text=question)
     try:
@@ -318,9 +326,20 @@ def chat(request):
         answer = 'Сейчас не удалось получить ответ. Оставьте заявку — менеджер поможет.'
         return reply(answer, status=503)
     catalog_url = ROOTS['ganin'].rstrip('/') + reverse('obekty')
+    cabinet_sources = [
+        {'cabinet_document_id': pk, 'cabinet_document_version': version}
+        for pk, version in dict.fromkeys(
+            (source['cabinet_document_id'], source['cabinet_document_version'])
+            for source in sources if 'cabinet_document_id' in source
+        )
+    ]
+    if cabinet_sources:
+        versions = approved_source_versions(cabinet_sources)
+        if not all(source_is_current(source, versions) for source in cabinet_sources):
+            return reply('Материалы обновились во время поиска. Задайте вопрос ещё раз.')
     links = {source['url']: {'title': source['title'], 'url': source['url']} for source in sources
              if source['url'] and source['url'] != catalog_url}
-    return reply(answer, links.values())
+    return reply(answer, links.values(), recorded_sources=cabinet_sources)
 
 
 @csrf_exempt

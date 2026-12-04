@@ -1,0 +1,57 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Документы{% endblock %}
+{% block cabinet %}
+<div class="cabinet-heading">
+  <h1>Документы</h1>
+  {% if request.cabinet_role == 'moderator' %}
+    <div class="cabinet-actions">
+      <a class="cabinet-action" href="{% url 'cabinet:category_add' %}">Создать категорию</a>
+      <a class="cabinet-action cabinet-action--primary" href="{% url 'cabinet:document_add' %}">Добавить документ</a>
+    </div>
+  {% endif %}
+</div>
+<div class="cabinet-catalog">
+  <nav class="cabinet-categories" aria-label="Категории документов">
+    <h2>Категории</h2>
+    <a href="{% url 'cabinet:catalog' %}{% querystring category=None %}"{% if not selected %} aria-current="page"{% endif %}>Все документы</a>
+    {% for category in categories %}
+      <a href="{% querystring category=category.pk %}"{% if selected.pk == category.pk %} aria-current="page"{% endif %}>
+        <span>{{ category.name }}</span><small>{{ category.total }}</small>
+      </a>
+    {% endfor %}
+  </nav>
+  <div class="cabinet-library">
+    <form class="cabinet-search" method="get">
+      {% if selected %}<input type="hidden" name="category" value="{{ selected.pk }}" />{% endif %}
+      <label for="cabinet-query">Поиск по названию</label>
+      <div>
+        <input id="cabinet-query" type="search" name="q" maxlength="200" value="{{ query }}" />
+        <button class="cabinet-action" type="submit">Найти</button>
+      </div>
+    </form>
+    {% if selected %}<h2 class="cabinet-category-title">{{ selected.name }}</h2>{% endif %}
+    <ul class="cabinet-list">
+      {% for document in documents %}
+      <li>
+        <span class="cabinet-format">{{ document.format|upper }}</span>
+        <div class="cabinet-file-title">
+          <a href="{% url 'cabinet:document' document.pk %}">{{ document.title }}</a>
+          <small>{% if not selected %}{{ document.category.name }} · {% endif %}{{ document.updated_at|date:'d.m.Y' }}</small>
+        </div>
+        {% if request.cabinet_role == 'moderator' and document.assistant_allowed %}
+          <small class="cabinet-ai">ИИ{% if document.has_assistant_text %} · разрешён{% else %} · нет текста{% endif %}</small>
+        {% endif %}
+        {% if request.cabinet_role == 'moderator' %}
+          <a class="cabinet-action" href="{% url 'cabinet:document_edit' document.pk %}" aria-label="Редактировать «{{ document.title }}»">Изменить</a>
+        {% endif %}
+      </li>
+      {% empty %}
+      <li class="cabinet-empty">
+        {% if query %}По запросу «{{ query }}» ничего не найдено.
+        {% else %}В этой подборке пока нет документов.{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

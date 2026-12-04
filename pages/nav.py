@@ -145,7 +145,8 @@ def _asset_version():
     for base in [settings.BASE_DIR / 'static', settings.STATIC_ROOT]:
         try:
             data = b''.join((base / 'assets' / name).read_bytes() for name in
-                            ('site.css', 'assistant.css', 'assistant.js', 'privacy.css', 'privacy.js'))
+                            ('site.css', 'assistant.css', 'assistant.js', 'privacy.css', 'privacy.js',
+                             'cabinet.css'))
             _ASSET_V = hashlib.md5(data).hexdigest()[:10]
             return _ASSET_V
         except OSError:

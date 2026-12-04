@@ -1,0 +1,18 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block cabinet %}
+<div class="cabinet-login">
+  <div class="cabinet-login-intro">
+    <h1>Личный кабинет</h1>
+    <p>Внутренние документы для сотрудников ГАНИН ГРУПП.</p>
+  </div>
+  <form class="cabinet-form cabinet-panel" method="post">
+    {% csrf_token %}
+    <h2>Вход для сотрудников</h2>
+    {% include 'cabinet/fields.html' %}
+    <input type="hidden" name="next" value="{{ next }}" />
+    <button class="cabinet-action cabinet-action--primary" type="submit">Войти</button>
+    <p class="cabinet-secondary">За логином или новым паролем обратитесь к модератору.</p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Подтвердить удаление{% endblock %}
+{% block cabinet %}
+<div class="cabinet-heading"><h1>Подтвердить удаление</h1></div>
+<form method="post" class="cabinet-panel cabinet-edit">
+  {% csrf_token %}
+  <p>Удалить {{ kind }} «{{ item }}»?</p>
+  <div class="cabinet-actions">
+    <button class="cabinet-action cabinet-action--primary" type="submit">Удалить</button>
+    <a class="cabinet-action" href="{{ back }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{{ form.non_field_errors }}
+{% for field in form %}
+  <div class="cabinet-field{% if field.field.widget.input_type == 'checkbox' %} cabinet-field--check{% endif %}">
+    {% if field.field.widget.input_type == 'checkbox' %}
+      <label for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+    {% else %}
+      {{ field.label_tag }}
+      {{ field }}
+    {% endif %}
+    {% if field.name == 'file' and form.current_filename %}<div>Текущий файл: {{ form.current_filename }}</div>{% endif %}
+    {% if field.help_text %}<div class="helptext" id="{{ field.auto_id }}_helptext">{{ field.help_text|safe }}</div>{% endif %}
+    {{ field.errors }}
+  </div>
+{% endfor %}

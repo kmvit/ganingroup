@@ -6,5 +6,6 @@ staticfiles/
 .DS_Store
 .idea/
 media/
+data/
 .env
 .claude/

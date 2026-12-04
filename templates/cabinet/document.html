@@ -1,0 +1,40 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block cabinet %}
+<a class="cabinet-back" href="{% url 'cabinet:catalog' %}?category={{ document.category_id }}">{{ document.category.name }}</a>
+<div class="cabinet-heading">
+  <div>
+    <h1>{{ document.title }}</h1>
+    <p class="cabinet-secondary">{{ document.format|upper }} · {{ document.updated_at|date:'d.m.Y' }}</p>
+  </div>
+  <div class="cabinet-actions">
+    {% if request.cabinet_role == 'moderator' %}
+      <a class="cabinet-action" href="{% url 'cabinet:document_edit' document.pk %}">Изменить</a>
+      <a class="cabinet-action" href="{% url 'cabinet:document_delete' document.pk %}">Удалить</a>
+    {% endif %}
+    {% if document.file %}
+      <a class="cabinet-action cabinet-action--primary" href="{% url 'cabinet:download' document.pk %}">Скачать файл</a>
+    {% endif %}
+  </div>
+</div>
+{% if request.cabinet_role == 'moderator' %}
+  <p class="cabinet-ai-status">
+    {% if not document.assistant_allowed %}Документ доступен сотрудникам кабинета.
+    {% elif document.has_assistant_text %}ИИ-ассистент может отвечать по этому документу публично.
+    {% else %}Публичные ответы разрешены, но извлечь текст для ассистента не удалось.{% endif %}
+  </p>
+{% endif %}
+{% if document.content_type|slice:':6' == 'image/' %}
+  <a class="cabinet-scan" href="{% url 'cabinet:preview' document.pk %}"><img src="{% url 'cabinet:preview' document.pk %}" alt="Скан документа «{{ document.title }}»" /></a>
+{% elif document.format == 'pdf' %}
+  <iframe class="cabinet-preview" src="{% url 'cabinet:preview' document.pk %}" title="{{ document.title }}"></iframe>
+{% elif document.format == 'html' %}
+  <iframe class="cabinet-preview" sandbox src="{% url 'cabinet:preview' document.pk %}" title="{{ document.title }}"></iframe>
+{% elif paragraphs %}
+  <article class="cabinet-panel cabinet-word">
+    {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+  </article>
+{% else %}
+  <p class="cabinet-panel">Скачайте файл, чтобы открыть его в Word.</p>
+{% endif %}
+{% endblock %}

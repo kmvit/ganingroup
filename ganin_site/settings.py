@@ -77,6 +77,7 @@ INSTALLED_APPS = [
     'leads',
     'pages',
     'assistant',
+    'cabinet',
 ]
 
 ASSISTANT_API_URL = os.environ.get('ASSISTANT_API_URL', '').rstrip('/')
@@ -172,6 +173,9 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Загружаемые через админку файлы (логотипы, фото объектов и людей)
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+EMPLOYEE_DOCUMENT_ROOT = Path(os.environ.get(
+    'DJANGO_EMPLOYEE_DOCUMENT_ROOT', BASE_DIR / 'data' / 'employee-documents',
+))
 
 # Почта для уведомлений о заявках.
 # В разработке письма печатаются в консоль. На сервере задайте переменные

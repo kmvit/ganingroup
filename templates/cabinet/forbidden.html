@@ -1,0 +1,9 @@
+{% extends 'cabinet/base.html' %}
+{% block title %}Доступ закрыт{% endblock %}
+{% block cabinet %}
+<div class="cabinet-heading"><h1>Доступ закрыт</h1></div>
+{% if user.is_authenticated %}
+  <p>У вашей учётной записи нет доступа к этому разделу.</p>
+{% endif %}
+<a class="cabinet-back" href="{% url 'home' %}">На сайт</a>
+{% endblock %}

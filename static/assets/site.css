@@ -73,6 +73,9 @@ nav.main>div:hover .dd,nav.main>div:focus-within .dd{display:block}
 nav.main .dd a{display:block;padding:10px 12px;font-size:13.5px;color:var(--silver)}
 nav.main .dd a:hover{background:var(--ink-3);color:var(--white)}
 .site-cta{display:flex;align-items:center;gap:14px;flex:none}
+.site-cta .site-cabinet{display:inline-flex;white-space:nowrap;letter-spacing:.05em;padding-inline:13px}
+.site-row{gap:clamp(12px,1.35vw,24px)}
+.site-cta{gap:clamp(8px,.9vw,14px)}
 .tel{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line-d2);color:var(--paper);transition:.2s}
 .tel:hover{border-color:var(--paper)}
 .burger{display:none;width:44px;height:44px;place-items:center;border:1px solid var(--line-d2);font-size:20px}
@@ -310,10 +313,16 @@ textarea.f-input{min-height:92px;resize:vertical}
 .mmenu .grp a:hover{color:var(--accent)}
 
 /* ---------- АДАПТИВ ---------- */
-@media (max-width:1180px){
+@media (max-width:1350px){
   nav.main{display:none}
   .burger{display:grid}
+  .site-cta{margin-left:auto}
+}
+@media (max-width:1180px){
   .mosaic{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:650px){
+  .site-cta .btn:not(.site-cabinet){display:none}
 }
 @media (max-width:900px){
   .about-grid{grid-template-columns:1fr}
@@ -336,7 +345,9 @@ textarea.f-input{min-height:92px;resize:vertical}
   .stats-grid{grid-template-columns:1fr}
   .team-grid{grid-template-columns:1fr}
   .foot-grid{grid-template-columns:1fr}
-  .site-cta .btn{display:none}
+  .site-row{padding-inline:12px;min-height:66px}
+  .site-cta .site-cabinet{padding-inline:8px;font-size:12px}
+  header.site .site-cta :is(.theme-tgl,.burger){width:36px}
   header.site .tel{display:none}
   header.site .brand .word small{display:none}
   /* контент прижимаем к верху (под шапку), чтобы верх заголовка не срезался;
@@ -627,6 +638,7 @@ select.f-input{appearance:none;-webkit-appearance:none;background-image:linear-g
 /* ---------- ЛОГОТИП ---------- */
 .brand img{display:block;width:auto}
 header.site .brand img{height:56px}
+@media (max-width:560px){header.site .brand img{height:36px}}
 footer.site .brand img{height:62px}
 .mmenu .brand img{height:46px}
 

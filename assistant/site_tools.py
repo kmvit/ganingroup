@@ -5,6 +5,8 @@ from urllib.parse import urlparse
 
 from django.utils import timezone
 
+from cabinet.knowledge import search_approved_documents
+
 from .models import KnowledgePage
 from .knowledge import (
     GANIN_PRODUCT_ROUTES, PRODUCT_SECTIONS, delivery_knowledge, document_knowledge, product_knowledge,
@@ -34,6 +36,13 @@ SEARCH = _function(
     'search_public_pages',
     'Поиск по публичным страницам текущего сайта: продукция, услуги, цены, контакты и другие разделы.',
     {'query': {'type': 'string', 'description': 'Ключевые слова для поиска на русском, до 240 символов.'}},
+    ['query'],
+)
+SEARCH_APPROVED_DOCUMENTS = _function(
+    'search_approved_documents',
+    'Поиск по содержимому документов ГАНИН ГРУПП, разрешённых для публичных ответов. '
+    'Ссылки на файлы из кабинета недоступны. Ищи по названию документа и ключевым словам вопроса.',
+    {'query': {'type': 'string', 'description': 'Название документа или ключевые слова, до 240 символов.'}},
     ['query'],
 )
 DATASETS = {
@@ -94,7 +103,7 @@ def available_tools(site):
         },
         ['category'],
     )
-    tools = [SEARCH, READ_PAGE, products, TEAM, DIRECT_REPLY]
+    tools = [SEARCH, SEARCH_APPROVED_DOCUMENTS, READ_PAGE, products, TEAM, DIRECT_REPLY]
     if site == 'ganin':
         tools.append(CATALOG)
     return tools
@@ -126,11 +135,14 @@ def execute_tool(site, function):
             url__in=(canonical, canonical + '/'), fetched_at__gte=timezone.now() - timedelta(days=7))
         entries = [{'site': row.site, 'title': row.title, 'url': row.url, 'excerpt': row.content}
                    for row in pages]
-    elif name == 'search_public_pages' and arguments.keys() == {'query'} and isinstance(query, str):
+    elif name in ('search_public_pages', 'search_approved_documents') and arguments.keys() == {'query'} and isinstance(query, str):
         query = query.strip()
         if not query or len(query) > 240:
             return {'error': 'Для поиска нужны ключевые слова до 240 символов.'}, []
-        entries = search_pages(query, site=site, limit=5)
+        if name == 'search_approved_documents':
+            entries = search_approved_documents(query, site)
+        else:
+            entries = search_pages(query, site=site, limit=5) + search_approved_documents(query, site, limit=3)
     elif name == 'read_public_catalog' and site == 'ganin' and arguments.keys() == {'dataset'}:
         dataset = arguments['dataset']
         if not isinstance(dataset, str) or dataset not in DATASETS:
@@ -154,4 +166,6 @@ def execute_tool(site, function):
             break
         results.append(entry)
         remaining -= size
-    return {'entries': results, 'truncated': len(results) < len(entries)}, results
+    public_entries = [{key: value for key, value in entry.items() if not key.startswith('cabinet_')}
+                      for entry in results]
+    return {'entries': public_entries, 'truncated': len(results) < len(entries)}, results
